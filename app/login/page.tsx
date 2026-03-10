@@ -180,16 +180,6 @@ export default function LoginPage() {
                         </button>
                     </p>
                 </div>
-
-                {/* Dica fixada em baixo na direita */}
-                <div className="absolute bottom-6 left-0 right-0 text-center text-xs text-muted-foreground/60 flex flex-col items-center">
-                    <p className="mb-2">Credenciais de teste:</p>
-                    <div className="flex items-center justify-center gap-2 bg-muted/30 px-3 py-1.5 rounded-full border border-border/50 backdrop-blur-sm">
-                        <span className="font-mono text-foreground/80">emilys</span>
-                        <span className="text-muted-foreground/40">/</span>
-                        <span className="font-mono text-foreground/80">emilyspass</span>
-                    </div>
-                </div>
             </div>
         </div>
     );

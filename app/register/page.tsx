@@ -9,13 +9,24 @@ import { Hexagon, Loader2, ArrowRight } from "lucide-react";
 
 import { z } from "zod";
 
+const addressSchema = z.object({
+    address: z.string().min(5, "Informe o endereço completo."),
+    city: z.string().min(2, "Informe a cidade."),
+    state: z.string().min(2, "Informe o estado (UF)."),
+    postalCode: z.string().min(8, "Informe um CEP válido."),
+    country: z.string().min(2, "Informe o país.")
+});
+
 const registerSchema = z.object({
     firstName: z.string().min(2, "O nome deve ter no mínimo 2 caracteres."),
     lastName: z.string().min(2, "O sobrenome deve ter no mínimo 2 caracteres."),
     username: z.string().min(3, "O nome de usuário deve ter no mínimo 3 caracteres."),
     email: z.string().email("Por favor, insira um e-mail válido."),
+    phone: z.string().min(10, "Telefone inválido."),
+    birthDate: z.string().min(10, "Data de nascimento inválida."),
     password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres."),
-    confirmPassword: z.string()
+    confirmPassword: z.string(),
+    address: addressSchema
 }).refine(data => data.password === data.confirmPassword, {
     message: "As senhas não coincidem.",
     path: ["confirmPassword"]
@@ -27,8 +38,17 @@ export default function RegisterPage() {
     const [lastName, setLastName] = useState("");
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
+    const [phone, setPhone] = useState("");
+    const [birthDate, setBirthDate] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [address, setAddress] = useState({
+        address: "",
+        city: "",
+        state: "",
+        postalCode: "",
+        country: "Brasil"
+    });
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -37,9 +57,11 @@ export default function RegisterPage() {
         e.preventDefault();
         setError("");
 
-        const result = registerSchema.safeParse({
-            firstName, lastName, username, email, password, confirmPassword
-        });
+        const payload = {
+            firstName, lastName, username, email, phone, birthDate, password, confirmPassword, address
+        };
+
+        const result = registerSchema.safeParse(payload);
 
         if (!result.success) {
             setError(result.error.issues[0].message);
@@ -52,7 +74,7 @@ export default function RegisterPage() {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ firstName, lastName, username, email, password }),
+                body: JSON.stringify({ firstName, lastName, username, email, phone, birthDate, address, password }),
             });
 
             if (!res.ok) {
@@ -161,6 +183,78 @@ export default function RegisterPage() {
                                 className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
                             />
                         </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1.5 text-left group">
+                                <Label htmlFor="phone" className="text-foreground/80 cursor-pointer text-sm">Telefone</Label>
+                                <Input
+                                    id="phone" type="text" placeholder="(11) 99999-9999" required
+                                    value={phone} onChange={(e) => setPhone(e.target.value)}
+                                    className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                />
+                            </div>
+                            <div className="space-y-1.5 text-left group">
+                                <Label htmlFor="birthDate" className="text-foreground/80 cursor-pointer text-sm">Nascimento</Label>
+                                <Input
+                                    id="birthDate" type="date" required
+                                    value={birthDate} onChange={(e) => setBirthDate(e.target.value)}
+                                    className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="pt-2">
+                            <h3 className="text-sm font-semibold border-b pb-1 mb-3 text-muted-foreground">Endereço Residencial</h3>
+
+                            <div className="space-y-3">
+                                <div className="space-y-1.5 text-left group">
+                                    <Label htmlFor="streetAddress" className="text-foreground/80 cursor-pointer text-sm">Logradouro</Label>
+                                    <Input
+                                        id="streetAddress" type="text" placeholder="Rua das Flores, 123" required
+                                        value={address.address} onChange={(e) => setAddress({ ...address, address: e.target.value })}
+                                        className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-1.5 text-left group">
+                                        <Label htmlFor="city" className="text-foreground/80 cursor-pointer text-sm">Cidade</Label>
+                                        <Input
+                                            id="city" type="text" placeholder="São Paulo" required
+                                            value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                                            className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5 text-left group">
+                                        <Label htmlFor="state" className="text-foreground/80 cursor-pointer text-sm">Estado (UF)</Label>
+                                        <Input
+                                            id="state" type="text" placeholder="SP" required
+                                            value={address.state} onChange={(e) => setAddress({ ...address, state: e.target.value })}
+                                            className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-1.5 text-left group">
+                                        <Label htmlFor="postalCode" className="text-foreground/80 cursor-pointer text-sm">CEP</Label>
+                                        <Input
+                                            id="postalCode" type="text" placeholder="00000-000" required
+                                            value={address.postalCode} onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
+                                            className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5 text-left group">
+                                        <Label htmlFor="country" className="text-foreground/80 cursor-pointer text-sm">País</Label>
+                                        <Input
+                                            id="country" type="text" placeholder="Brasil" required
+                                            value={address.country} onChange={(e) => setAddress({ ...address, country: e.target.value })}
+                                            className="h-10 bg-muted/40 border-muted-foreground/20 focus-visible:bg-background"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="pt-2 border-t mt-4 mb-2" />
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5 text-left group">
